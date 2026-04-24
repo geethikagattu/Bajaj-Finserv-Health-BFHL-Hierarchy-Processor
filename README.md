@@ -1,130 +1,90 @@
-# BFHL Full Stack Challenge
+# ⚡ BFHL Node Hierarchy Explorer
 
-## Project Structure
+> A blazing-fast, full-stack application that parses raw parent-child edge data to build acyclic trees, isolate duplicate/invalid entries, and intelligently detect cyclic graphs. Built for the Bajaj Finserv Health (BFHL) Full Stack Challenge.
 
-```
-bfhl-project/
-├── backend/
-│   ├── index.js        ← Express REST API
-│   └── package.json
-├── frontend/
-│   └── index.html      ← Single-page frontend
-└── README.md
-```
+**🌐 Live Frontend:** [https://whimsical-lamington-1e9d90.netlify.app](https://whimsical-lamington-1e9d90.netlify.app/)  
+**⚙️ Live API:** [https://bajaj-finserv-health-bfhl-hierarchy.onrender.com](https://bajaj-finserv-health-bfhl-hierarchy.onrender.com)  
 
 ---
 
-## 🚀 Quick Start (Local)
+## 🚀 Features
 
-### 1. Backend
+- **Algorithmic Graph Parsing:** Automatically constructs adjacency lists and processes raw node edges (e.g., `A->B`) into grouped, disconnected forest components.
+- **Cycle Detection (DFS):** Runs a Depth-First Search over grouped components. If an infinite loop or cyclic relationship is found (e.g., `A->B`, `B->A`), it is safely quarantined, preventing stack overflows.
+- **Data Validation & Sanitization:** Filters out improper string structures, whitespace anomalies, and perfectly handles and stores duplicate edges.
+- **Terminal-Grade Visualizer:** A stunning, responsive Vanilla HTML Dark Mode User Interface built with dynamic CSS and subtle neon-glass aesthetics. It visualizes the JSON trees into an "ASCII-like" cascading tree design.
 
+---
+
+## 🛠 Tech Stack
+
+- **Backend:** Node.js, Express.js, CORS
+- **Frontend:** Vanilla JS, HTML5, CSS3, Space Mono / Syne Typography
+- **Deployment:** Render.com (API), Netlify (Frontend)
+
+---
+
+## 🚦 Local Setup
+
+### 1. Clone & Install
 ```bash
-cd backend
+git clone https://github.com/geethikagattu/Bajaj-Finserv-Health-BFHL-Hierarchy-Processor.git
+cd Bajaj-Finserv-Health-BFHL-Hierarchy-Processor
 npm install
-node index.js
-# → Server running on port 3001
 ```
 
-Test it:
+### 2. Run Backend
+Starts the Express API on `localhost:3001`
 ```bash
-curl -X POST http://localhost:3001/bfhl \
-  -H "Content-Type: application/json" \
-  -d '{"data":["A->B","A->C","B->D","hello"]}'
+npm start
 ```
 
-### 2. Frontend
+### 3. Run Frontend
+Open `frontend/index.html` directly in your browser, or run a simple local server:
+```bash
+npx serve frontend
+```
 
-Open `frontend/index.html` directly in your browser (no build needed).
-
-Set the **API URL** field to `http://localhost:3001/bfhl` and click **Analyse**.
+*Note: In local development, ensure the `API URL` field on the frontend is set to `http://localhost:3001/bfhl`.*
 
 ---
 
-## ⚙️ Before You Deploy — Fill in Your Details
+## 📖 API Documentation
 
-Open `backend/index.js` and update lines 7–9:
+### `POST /bfhl`
+Processes a payload of string relationships.
 
-```js
-const USER_ID       = "yourname_ddmmyyyy";       // e.g. "johndoe_17091999"
-const EMAIL_ID      = "you@college.edu";
-const COLLEGE_ROLL  = "RA2211003010001";          // your actual roll number
-```
-
----
-
-## ☁️ Deploy to Render (Backend) — Recommended Free Tier
-
-1. Push this repo to GitHub (make it public).
-2. Go to [https://render.com](https://render.com) → New → Web Service.
-3. Connect your GitHub repo.
-4. Settings:
-   - **Root directory**: `backend`
-   - **Build command**: `npm install`
-   - **Start command**: `node index.js`
-   - **Environment**: Node
-5. Click **Deploy**. Render gives you a URL like `https://bfhl-api.onrender.com`.
-
-## ☁️ Deploy to Vercel (Frontend)
-
-1. Go to [https://vercel.com](https://vercel.com) → New Project.
-2. Connect your repo.
-3. Set **Root directory** to `frontend`.
-4. Deploy. You get a URL like `https://bfhl-frontend.vercel.app`.
-5. In the live frontend, update the **API URL** input to your Render API URL.
-
-> **Or** serve `frontend/index.html` from Netlify Drop — just drag and drop the file.
-
----
-
-## 📋 API Specification
-
-**POST** `/bfhl`
-
-Request:
-```json
-{ "data": ["A->B", "A->C", "B->D", "hello"] }
-```
-
-Response:
+**Request Body:**
 ```json
 {
-  "user_id": "johndoe_17091999",
-  "email_id": "john@college.edu",
-  "college_roll_number": "RA2211003010001",
-  "hierarchies": [
-    { "root": "A", "tree": { "A": { "B": {}, "C": {} } }, "depth": 2 }
-  ],
-  "invalid_entries": ["hello"],
-  "duplicate_edges": [],
-  "summary": {
-    "total_trees": 1,
-    "total_cycles": 0,
-    "largest_tree_root": "A"
-  }
+  "data": ["M->E", "M->F", "E->H", "M->N"]
 }
 ```
 
-### Validation rules enforced
-| Input     | Why invalid            |
-|-----------|------------------------|
-| `hello`   | Not X->Y format        |
-| `1->2`    | Not uppercase letters  |
-| `AB->C`   | Multi-char parent      |
-| `A-B`     | Wrong separator        |
-| `A->`     | Missing child          |
-| `A->A`    | Self-loop              |
-| `""`      | Empty string           |
-| ` A->B `  | Trimmed then validated |
-
-### Cycle detection
-If any group contains a cycle, `has_cycle: true` is returned and `tree: {}`. No `depth` field is added.
-
-### Diamond rule
-If a node has two possible parents, only the first-encountered parent edge wins. Subsequent edges for that child are silently discarded.
+**Response:**
+```json
+{
+  "user_id": "yourname_ddmmyyyy",
+  "email_id": "you@srmist.edu.in",
+  "college_roll_number": "RA2211XXXXXXX",
+  "hierarchies": [
+    {
+      "root": "M",
+      "tree": {
+        "M": {
+          "E": { "H": {} },
+          "F": {},
+          "N": {}
+        }
+      },
+      "depth": 3
+    }
+  ],
+  "invalid_entries": [],
+  "duplicate_edges": [],
+  "summary": { "total_trees": 1, "total_cycles": 0, "largest_tree_root": "M" }
+}
+```
 
 ---
-
-## Notes
-- CORS is enabled for all origins.
-- API responds in well under 1 second for 50 nodes.
-- No hardcoded responses — all logic is computed per request.
+*Developed by Geethika Gattu.*
